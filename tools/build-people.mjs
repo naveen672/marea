@@ -1,0 +1,7 @@
+// Keeps only the clips we use, strips textures out of the GLB and saves them as separate WebP files.
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {prune,dedup,resample} from '@gltf-transform/functions';import sharp from 'sharp';
+const [,,GLB,OUT]=process.argv;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);
+for(const[id,name,keep]of[['caac59c9','man',/walk_in_place|run_in_place|idle|jump_in|man_fall|sit_idle/],['bbaa5664','pair',/./]]){const d=await io.read(`${GLB}/${id}.glb`);const r=d.getRoot();r.listAnimations().forEach(a=>{if(!keep.test(a.getName())||/sit_idle/.test(a.getName())&&0)a.dispose()});
+ for(const m of r.listMaterials()){const t=m.getBaseColorTexture();if(t){const f=`${name}_${r.listMaterials().indexOf(m)}.webp`;await sharp(Buffer.from(t.getImage())).resize(1024,1024,{fit:'inside'}).webp({quality:86}).toFile(`${OUT}/tex/${f}`);m.setName('TEX:'+f)}console.log(name,m.getName(),m.getBaseColorFactor().map(v=>v.toFixed(2)).join());m.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null).setEmissiveTexture(null)}
+ for(const m of r.listMeshes())for(const q of m.listPrimitives())for(const k of ['TEXCOORD_1','TEXCOORD_2','TANGENT'])q.setAttribute(k,null);
+ await d.transform(resample(),dedup(),prune({keepAttributes:true}));await io.write(`${OUT}/models/${name}.glb`,d);console.log(name,r.listAnimations().map(a=>a.getName()),r.listSkins().map(s=>s.listJoints().length))}

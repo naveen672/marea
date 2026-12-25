@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+Marea.app/
+clips/
+*.mp4
