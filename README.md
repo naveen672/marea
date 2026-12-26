@@ -30,9 +30,28 @@ On a Mac with Apple silicon and Xcode's command line tools, `tools/mac/build.sh`
 | G | Replay and save a video | K | Film a showcase |
 | N | Slow motion | J | Autopilot |
 | V | 9:16 frame | U | Hide the display |
+| Enter | Type a cheat code | Q | Fly lower |
 | Esc | Pause and settings | | |
 
 Gamepad and touch also work.
+
+## Cheat codes
+
+Press **Enter** while driving and type a word. The game slows down while you type. The pause menu has the same codes as buttons.
+
+| Code | What happens |
+|---|---|
+| FLY | The car flies. W and S for speed, A and D to turn, Space up, Q down, Shift for nitro. Type it again to land. |
+| TSUNAMI | A giant wave comes in from the sea and floods the city. Hold B to look at it. |
+| TORNADO | A tornado comes down the street, picks up cars and can pick up yours |
+| METEOR | Burning rocks fall around you for 26 seconds |
+| BIG | Your car grows to four times its size and flattens traffic |
+| MOON | Low gravity and a huge moon. Space jumps. |
+| NAME | Drones write any name in the sky. It also goes on the number plate and some billboards. |
+| RICH | One million dollars |
+| NORMAL | Turns everything off |
+
+A link can start one: add `?name=RAHUL` or `?code=TSUNAMI` to the game's address.
 
 ## Filming
 

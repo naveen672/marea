@@ -152,16 +152,16 @@ export class Sky {
   constructor(renderer) {
     this.r = renderer; this.lut = RT(256, 160, { wrapS: THREE.RepeatWrapping });
     this.latm = new Pass(`#define PI 3.14159265\nuniform vec3 s;uniform float ov;${ATM}void main(){float az=vUv.x*2.*PI;float y=vUv.y*2.-1.;y=sign(y)*y*y;float c=sqrt(max(0.,1.-y*y));vec3 d=vec3(cos(az)*c,max(y,-.02),sin(az)*c);vec3 col=scatter(normalize(d),s);float l=dot(col,vec3(.3,.5,.2));col=mix(col,vec3(l)*vec3(.86,.93,1.)*.62,ov);gl_FragColor=vec4(col,1.);}`, { s: v(new V3()), ov: v(0) });
-    this.u = { lut: v(this.lut.texture), sd: v(new V3()), md: v(new V3()), sc: v(new V3()), night: v(0), cov: v(.5), t: v(0), env: v(0), ov: v(0), flash: v(0), gl: v(new V3(1, .45, .3)) };
+    this.u = { lut: v(this.lut.texture), sd: v(new V3()), md: v(new V3()), sc: v(new V3()), night: v(0), cov: v(.5), t: v(0), env: v(0), ov: v(0), flash: v(0), mz: v(.024), gl: v(new V3(1, .45, .3)) };
     const frag = /* glsl */`#define PI 3.14159265
-varying vec3 vD;uniform sampler2D lut;uniform vec3 sd,md,sc,gl;uniform float night,cov,t,env,ov,flash;${NOISE}
+varying vec3 vD;uniform sampler2D lut;uniform vec3 sd,md,sc,gl;uniform float night,cov,t,env,ov,flash,mz;${NOISE}
 vec3 L(vec3 d){float y=sign(d.y)*sqrt(abs(d.y));return texture2D(lut,vec2(atan(d.z,d.x)/(2.*PI),y*.5+.5)).rgb;}
 float cl(vec2 p){float a=fbm(p),b=fbm(p*2.7+vec2(t*.004,3.));return a*.72+b*.33;}
 void main(){vec3 d=normalize(vD);vec3 u=vec3(d.x,max(d.y,.002),d.z);u=normalize(u);vec3 c=L(u);
  float hz=exp(-max(d.y,0.)*7.);vec3 nc=mix(vec3(.0035,.006,.017),vec3(.016,.02,.045),exp(-max(d.y,0.)*3.))+gl*.05*hz*hz;c+=nc*night;
  if(env<.5){vec2 q=vec2(atan(d.z,d.x)*140.,asin(clamp(d.y,-1.,1.))*140.);vec3 h=h32(floor(q));vec2 f=fract(q)-.5-(h.xy-.5)*.7;float st=smoothstep(.10,.0,length(f))*step(.965,h.z)*(.4+.6*sin(t*2.+h.x*80.));c+=st*night*smoothstep(.02,.3,d.y)*.55*vec3(.85,.92,1.);}
  float mu=dot(d,sd);float disc=smoothstep(.99994,.99997,mu);if(env<.5)c+=sc*disc*60.*step(0.,d.y);c+=sc*pow(max(mu,0.),900.)*1.2;
- vec3 mm=d-md*dot(d,md);float md_=length(mm);if(dot(d,md)>0.){float m=smoothstep(.024,.0225,md_);float tx=.72+.38*fbm(d.xz*90.+d.y*60.);c+=(m*tx*vec3(1.,.96,.88)*1.1+exp(-md_*26.)*vec3(.10,.12,.17))*night*smoothstep(-.02,.05,d.y);}
+ vec3 mm=d-md*dot(d,md);float md_=length(mm);if(dot(d,md)>0.){float m=smoothstep(mz,mz*.985-.0011,md_);float tx=.72+.38*fbm(d.xz*90.+d.y*60.);float hz2=smoothstep(.03,.12,mz);if(hz2>0.){vec3 mr=normalize(vec3(md.z,0.,-md.x)),mu=cross(md,mr);vec2 q=vec2(dot(mm,mr),dot(mm,mu))/mz;float qz=sqrt(max(0.,1.-dot(q,q)));vec2 s=q/(.45+.55*qz)*1.0;float ma=smoothstep(.36,.66,fbm(s*1.5+3.7)*.75+fbm(s*4.+1.)*.28);float cr=0.;for(int i=0;i<3;i++){float f=3.+float(i)*4.5;vec2 g=s*f+float(i)*9.,id=floor(g);vec3 h=h32(id);vec2 o=fract(g)-.5-(h.xy-.5)*.5;float R=.10+.26*h.z*h.z,l=length(o)/R,e=dot(o/R,vec2(-.75,.66));cr+=(-e*.42*smoothstep(1.04,.72,l)*smoothstep(.05,.7,l)+e*.20*smoothstep(1.55,1.1,l)*smoothstep(.92,1.08,l)-.07*smoothstep(1.,.6,l))*(1.-float(i)*.2);}cr+=(fbm(s*7.+vec2(.05,-.04))-fbm(s*7.-vec2(.05,-.04)))*.9;float big=mix(.92,.36,ma)+cr*.8+(fbm(s*13.)-.5)*.18;tx=mix(tx,big*(.22+.78*pow(qz,.5)),hz2);}c=mix(c,vec3(0.),m*hz2*night);c+=(m*tx*vec3(1.,.96,.88)*mix(1.1,.62,hz2)+exp(-max(md_-mz+.024,0.)*mix(26.,9.,hz2))*vec3(.10,.12,.17)*mix(1.,.62,hz2)*(1.-m*hz2))*night*smoothstep(-.02,.05,d.y);}
  if(d.y>.005){vec2 p=d.xz/(d.y+.11)*.95+vec2(t*.0035,t*.0012);float n=cl(p);float k=mix(.66,.30,cov);float a=smoothstep(k,k+.26,n);float dn=smoothstep(k,k+.55,n);vec2 so=sd.xz*.10;float s2=smoothstep(k,k+.5,cl(p+so));float sh=exp(-s2*2.3);
   vec3 sun=sc*(.16+.95*sh)*(1.+2.2*pow(max(mu,0.),10.)*(1.-dn));vec3 am=L(vec3(0.,1.,0.))*1.25+L(normalize(vec3(-sd.x,.12,-sd.z)))*.45+vec3(.012,.014,.028)*night+gl*.035*night;vec3 cc=sun*.55+am*(1.-.45*dn);cc=mix(cc,vec3(dot(cc,vec3(.33)))*.8,ov*.7);cc+=flash*vec3(.8,.9,1.2)*dn;
   float fade=smoothstep(.01,.16,d.y);c=mix(c,cc,a*fade*.94);}

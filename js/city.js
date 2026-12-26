@@ -156,8 +156,8 @@ vec3 nW=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);vec2 nn=(q.xy*2.
     fNormal: `{float e=.12+ds*.004;float a=wv(w*.32,uTime),b=wv((w+vec2(e,0.))*.32,uTime),c=wv((w+vec2(0.,e))*.32,uTime);float k=.62/(1.+ds*.022);vec3 n=normalize(vec3((a-b)/e*k,1.,(a-c)/e*k));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`,
   });
   const neon = patch(new THREE.MeshBasicMaterial({ color: 0xffffff }), { vHead: 'attribute vec4 aC;varying vec3 vCo;', vBegin: 'vCo=aC.rgb/255.;', fHead: 'varying vec3 vCo;', fColor: 'vec3 nc=vCo*vCo;diffuseColor.rgb=nc*mix(.55,7.5,uLamp);' });
-  const signM = patch(new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: .4 }), { uniforms: { uSg: { value: signs }, uBd: { value: boards } }, vHead: 'attribute vec4 aC;varying vec2 vU;flat varying float vB;', vBegin: 'vU=uv;vB=aC.a;', fHead: 'uniform sampler2D uSg,uBd;varying vec2 vU;flat varying float vB;', fEmis: 'vec3 sg=vB>.5?texture2D(uBd,vU).rgb*mix(.35,1.15,uLamp):texture2D(uSg,vU).rgb*mix(.55,5.2,uLamp);totalEmissiveRadiance+=sg;' });
-  return { fac, ground, water, neon, signM };
+  const uBd = { value: boards }; const signM = patch(new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: .4 }), { uniforms: { uSg: { value: signs }, uBd }, vHead: 'attribute vec4 aC;varying vec2 vU;flat varying float vB;', vBegin: 'vU=uv;vB=aC.a;', fHead: 'uniform sampler2D uSg,uBd;varying vec2 vU;flat varying float vB;', fEmis: 'vec3 sg=vB>.5?texture2D(uBd,vU).rgb*mix(.35,1.15,uLamp):texture2D(uSg,vU).rgb*mix(.55,5.2,uLamp);totalEmissiveRadiance+=sg;' });
+  return { fac, ground, water, neon, signM, uBd };
 }
 // ---------------------------------------------------------------- the city
 const PASTEL = [[.98, .82, .80], [.80, .92, .90], [.99, .93, .76], [.84, .88, .97], [.97, .97, .95], [.95, .86, .95], [.99, .87, .74], [.82, .94, .84]];

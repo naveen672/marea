@@ -40,7 +40,7 @@ export class Crowd {
   }
   draw(list, cam) {
     for (const K of this.k) for (const m of K) m.n = 0; for (const p of list) {
-      const K = this.k[p.k], cd = Math.hypot(p.x - cam.position.x, p.z - cam.position.z); if (cd > 150) continue; tq.setFromEuler(eu.set(-p.tilt, p.yaw, 0, 'YXZ')); tm.compose(tv.set(p.x, p.y, p.z), tq, ts.setScalar(p.s)); for (const m of [cd < 17 ? K[0] : K[1], cd < 62 ? K[2] : null, cd < 95 ? K[3] : null]) { if (!m || m.n >= this.cap) continue; const i = m.n++, A = m.a.array; tm.toArray(m.im.instanceMatrix.array, i * 16); A[i * 4] = p.ph; A[i * 4 + 1] = p.flee > 0 ? 1 : 0; A[i * 4 + 2] = p.s1; A[i * 4 + 3] = p.s2; }
+      const K = this.k[p.k], cd = Math.hypot(p.x - cam.position.x, p.z - cam.position.z); if (cd > 150) continue; tq.setFromEuler(eu.set(-p.tilt, p.yaw, 0, 'YXZ')); tm.compose(tv.set(p.x, p.y + (p.hy || 0), p.z), tq, ts.setScalar(p.s)); for (const m of [cd < 17 ? K[0] : K[1], cd < 62 ? K[2] : null, cd < 95 ? K[3] : null]) { if (!m || m.n >= this.cap) continue; const i = m.n++, A = m.a.array; tm.toArray(m.im.instanceMatrix.array, i * 16); A[i * 4] = p.ph; A[i * 4 + 1] = p.flee > 0 ? 1 : 0; A[i * 4 + 2] = p.s1; A[i * 4 + 3] = p.s2; }
     } for (const K of this.k) for (const m of K) { m.im.count = m.n; m.im.visible = m.n > 0; if (m.n) m.im.instanceMatrix.needsUpdate = m.a.needsUpdate = true; } }
 }
 const tq = new THREE.Quaternion(), tm = new THREE.Matrix4(), tv = new V3(), ts = new V3(), eu = new THREE.Euler();
